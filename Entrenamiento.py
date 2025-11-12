@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
+from xgboost import XGBClassifier
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix, classification_report
 
 
@@ -109,19 +109,16 @@ X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
 )
 
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix, classification_report
-
-# Modelo 1: Regresión Logística
-log_reg = LogisticRegression(max_iter=1000, random_state=42)
-log_reg.fit(X_train, y_train)
-y_pred_lr = log_reg.predict(X_test)
-
-# Modelo 2: Random Forest
+# Modelo 1: Random Forest
 rf = RandomForestClassifier(n_estimators=200, random_state=42)
 rf.fit(X_train, y_train)
 y_pred_rf = rf.predict(X_test)
+
+# Modelo 2: XGBoost
+xgb = XGBClassifier(random_state=42, use_label_encoder=False, eval_metric='logloss')
+xgb.fit(X_train, y_train)
+y_pred_xgb = xgb.predict(X_test)
+
 
 # Evaluación
 def evaluar_modelo(y_true, y_pred, nombre):
@@ -134,5 +131,5 @@ def evaluar_modelo(y_true, y_pred, nombre):
     print(confusion_matrix(y_true, y_pred))
     print("\n", classification_report(y_true, y_pred))
 
-evaluar_modelo(y_test, y_pred_lr, "Regresión Logística")
 evaluar_modelo(y_test, y_pred_rf, "Random Forest")
+evaluar_modelo(y_test, y_pred_xgb, "XGBoost")
